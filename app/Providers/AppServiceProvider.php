@@ -19,6 +19,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        \Illuminate\Support\Facades\Gate::define('registration',
+            fn ($user) => $user->role === 'registration');
+        \Illuminate\Support\Facades\Gate::define('doctor',
+            fn ($user) => $user->role === 'doctor');
     }
 }
