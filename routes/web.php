@@ -3,6 +3,9 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
 use App\Http\Controllers\PatientController;
+use App\Http\Controllers\VisitController;
+
+
 Route::get('/', fn () => redirect('/dashboard'));
 Route::get('/login', fn () => view('login'))
     ->middleware('guest')->name('login');
@@ -25,3 +28,10 @@ Route::resource('patients', PatientController::class)
     ->except(['show','create','destroy'])
     ->middleware(['auth','can:registration']);
 
+Route::get('/visits',[VisitController::class,'index'])->middleware('auth');
+Route::post('/visits',[VisitController::class,'store'])
+    ->middleware(['auth','can:registration']);
+Route::get('/visits/{visit}/edit',[VisitController::class,'edit'])
+    ->middleware(['auth','can:doctor']);
+Route::put('/visits/{visit}',[VisitController::class,'update'])
+    ->middleware(['auth','can:doctor']);
