@@ -12,9 +12,17 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('visits', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
-        });
+        $table->id();
+        $table->foreignId('patient_id')->constrained()->restrictOnDelete();
+        $table->foreignId('doctor_id')->constrained('users');
+        $table->date('visit_date');
+        $table->text('subjective')->nullable();
+        $table->text('objective')->nullable();
+        $table->text('assessment')->nullable();
+        $table->text('plan')->nullable();
+        $table->timestamp('completed_at')->nullable();
+        $table->timestamps();
+    });
     }
 
     /**

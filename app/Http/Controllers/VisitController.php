@@ -39,6 +39,23 @@ class VisitController extends Controller {
             'objective'=>'required|string|max:5000',
             'assessment'=>'required|string|max:5000',
             'plan'=>'required|string|max:5000']);
+
+        abort_if($visit->completed_at,409,'Catatan sudah selesai');
+        try {
+            $response = \Illuminate\Support\Facades\Http::
+                connectTimeout(2)->timeout(5)->post(
+                    config('services.rust.url').'/api/soap/validate',
+                    $data);
+        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            abort(503,'Layanan validasi tidak tersedia');
+        }
+        abort_unless($response->successful(),503,
+            'Layanan validasi gagal');
+        if ($response->json('valid') !== true) {
+            throw \Illuminate\Validation\ValidationException::
+                withMessages(['plan'=>'SOAP tidak lengkap']);
+        }
+
         $changed = Visit::whereKey($visit->id)->whereNull('completed_at')
             ->update($data + ['completed_at'=>now()]);
         abort_unless($changed,409,'Catatan sudah selesai');
